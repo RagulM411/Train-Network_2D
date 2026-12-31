@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a22">
+  <title>Train Network — G0084</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">SIGNAL DESK / G0084</p>
+        <h1>Train Network</h1>
+      </div>
+      <div class="readouts" aria-label="Game status">
+        <div class="readout"><span>STAGE</span><strong id="stage-readout">01 / 02</strong></div>
+        <div class="readout"><span>TIME</span><strong id="time-readout">00:00</strong></div>
+        <div class="readout"><span>TRAINS</span><strong id="progress-readout">0 / 2</strong></div>
+      </div>
+    </header>
+
+    <section class="board-wrap" aria-label="Train network game">
+      <canvas id="game" width="960" height="540" aria-label="Train network playfield">
+        Your browser does not support HTML Canvas.
+      </canvas>
+      <div class="level-tag" id="level-tag">LEVEL 01 · ROUTE TRAINING</div>
+      <div class="board-controls" aria-label="Game actions">
+        <button id="start-button" class="button button-primary">Start dispatch</button>
+        <button id="next-button" class="button button-primary" hidden>Next level</button>
+        <button id="play-again-button" class="button button-primary" hidden>Play again</button>
+        <button id="retry-button" class="button button-quiet">Retry <kbd>R</kbd></button>
+        <button id="mute-button" class="button button-quiet" aria-pressed="false">Sound on</button>
+      </div>
+    </section>
+
+    <footer class="instruction-bar">
+      <p id="instruction" aria-live="polite">Set the amber switch to the upper line and the teal switch to the west line. Then start dispatch.</p>
+      <p class="bindings">CLICK A SWITCH <span>·</span> ← → SELECT <span>·</span> SPACE ROUTE <span>·</span> R RETRY</p>
+    </footer>
+    <p class="sr-only" id="result-announcement" aria-live="assertive"></p>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
