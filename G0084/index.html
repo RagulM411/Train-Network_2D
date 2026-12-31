@@ -9,7 +9,7 @@
 </head>
 <body>
   <main class="game-shell">
-    <section id="main-menu" class="main-menu" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <section id="main-menu" class="main-menu" role="dialog" aria-modal="true" aria-label="Train Network main menu">
       <div class="menu-card">
         <div class="menu-brand">
           <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -18,33 +18,68 @@
             <span class="menu-brand-name">TRAIN NETWORK</span>
           </div>
         </div>
-        <div class="menu-route-art" aria-hidden="true">
-          <span class="route-node route-node-a"></span>
-          <span class="route-line"></span>
-          <span class="route-switch"></span>
-          <span class="route-line route-line-short"></span>
-          <span class="route-node route-node-b"></span>
-          <span class="route-caption">NORTH TERMINAL · SIGNAL DISTRICT</span>
+        <nav class="menu-nav" role="tablist" aria-label="Main menu">
+          <button id="menu-start-tab" class="menu-tab" role="tab" aria-selected="true" aria-controls="menu-start-panel">Start</button>
+          <button id="menu-levels-tab" class="menu-tab" role="tab" aria-selected="false" aria-controls="menu-levels-panel">Select level</button>
+          <button id="menu-settings-tab" class="menu-tab" role="tab" aria-selected="false" aria-controls="menu-settings-panel">Settings</button>
+        </nav>
+
+        <section id="menu-start-panel" class="menu-panel" role="tabpanel" aria-labelledby="menu-start-tab">
+          <div class="menu-route-art" aria-hidden="true">
+            <span class="route-node route-node-a"></span>
+            <span class="route-line"></span>
+            <span class="route-switch"></span>
+            <span class="route-line route-line-short"></span>
+            <span class="route-node route-node-b"></span>
+            <span class="route-caption">NORTH TERMINAL · SIGNAL DISTRICT</span>
+          </div>
+          <h2 id="menu-title">Plan the line.<br><span>Keep the city moving.</span></h2>
+          <p class="menu-intro">Set the junctions, dispatch both trains, and bring them through safely. One network. Two increasingly tricky shifts.</p>
+          <div class="selected-level">
+            <div><small>SELECTED ROUTE</small><strong id="selected-level-label">LEVEL 01 · ROUTE TRAINING</strong></div>
+            <button id="home-select-level" class="text-button">Change</button>
+          </div>
+          <div class="menu-controls">
+            <span><b>CLICK</b> route</span><span><b>← →</b> select</span><span><b>SPACE</b> switch</span><span><b>P</b> pause</span>
+          </div>
+          <button id="menu-play-button" class="button button-primary menu-play-button">Start game <span aria-hidden="true">→</span></button>
+          <p class="menu-footnote">BEST EXPERIENCED WITH SOUND ON · MUTE ANYTIME</p>
+        </section>
+
+        <section id="menu-levels-panel" class="menu-panel" role="tabpanel" aria-labelledby="menu-levels-tab" hidden>
+          <h2 class="menu-panel-title">Select a level</h2>
+          <p class="menu-panel-copy">Choose your shift. Both routes are available from the signal room.</p>
+          <div class="menu-levels">
+            <button class="menu-level-choice" data-level="1" aria-pressed="true">
+              <span class="menu-level-number">01</span>
+              <span class="menu-level-copy"><strong>Route training</strong><small>Learn the switches · untimed</small></span>
+              <span class="menu-level-check">✓</span>
+            </button>
+            <button class="menu-level-choice" data-level="2" aria-pressed="false">
+              <span class="menu-level-number menu-level-number-teal">02</span>
+              <span class="menu-level-copy"><strong>Shifting corridor</strong><small>Moving rail · 30-second limit</small></span>
+              <span class="menu-level-check">✓</span>
+            </button>
+          </div>
+          <button id="levels-play-button" class="button button-primary menu-play-button">Start selected level <span aria-hidden="true">→</span></button>
+        </section>
+
+        <section id="menu-settings-panel" class="menu-panel" role="tabpanel" aria-labelledby="menu-settings-tab" hidden>
+          <h2 class="menu-panel-title">Settings</h2>
+          <p class="menu-panel-copy">Tune the signal room to your preference.</p>
+          <div class="settings-list">
+            <div class="settings-row">
+              <div><strong>Sound effects</strong><small>Route changes, warnings, and arrivals</small></div>
+              <button id="menu-sound-button" class="setting-toggle" aria-pressed="false">Sound on</button>
+            </div>
+            <div class="settings-row">
+              <div><strong>Reduced motion</strong><small>Reduce nonessential glow effects</small></div>
+              <button id="menu-motion-button" class="setting-toggle" aria-pressed="false">Off</button>
+            </div>
+          </div>
+          <div class="settings-controls"><strong>CONTROLS</strong><span>Click a junction or use ← → and Space.</span><span>P pauses · R retries the current level.</span></div>
+          <p class="menu-footnote">SOUND CAN ALSO BE TOGGLED DURING A SHIFT</p>
         </div>
-        <h2 id="menu-title">Plan the line.<br><span>Keep the city moving.</span></h2>
-        <p class="menu-intro">Set the junctions, dispatch both trains, and bring them through safely. One network. Two increasingly tricky shifts.</p>
-        <div class="menu-levels">
-          <article class="menu-level">
-            <span class="menu-level-number">01</span>
-            <div><strong>Route training</strong><small>Learn the switches · untimed</small></div>
-            <span class="menu-level-status">READY</span>
-          </article>
-          <article class="menu-level">
-            <span class="menu-level-number menu-level-number-teal">02</span>
-            <div><strong>Shifting corridor</strong><small>Moving rail · 30-second limit</small></div>
-            <span class="menu-level-status">LOCKED</span>
-          </article>
-        </div>
-        <div class="menu-controls">
-          <span><b>CLICK</b> route</span><span><b>← →</b> select</span><span><b>SPACE</b> switch</span><span><b>P</b> pause</span>
-        </div>
-        <button id="menu-play-button" class="button button-primary menu-play-button">Enter the signal room <span aria-hidden="true">→</span></button>
-        <p class="menu-footnote">BEST EXPERIENCED WITH SOUND ON · MUTE ANYTIME</p>
       </div>
     </section>
 

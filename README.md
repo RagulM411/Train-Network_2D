@@ -2,7 +2,7 @@
 
 ## G0084 — Train Network
 
-Open `G0084/index.html` directly in a modern browser. The main menu appears first; choose **Enter the signal room** to view the map and prepare your routes. No build step or external runtime dependencies are required.
+Open `G0084/index.html` directly in a modern browser. The main menu appears first; choose **Start**, **Select level**, or **Settings**. Both levels can be selected directly, and no build step or external runtime dependencies are required.
 
 ### Controls
 
@@ -12,6 +12,7 @@ Open `G0084/index.html` directly in a modern browser. The main menu appears firs
 - `R` or Retry resets the current level.
 - Mute toggles the original Web Audio feedback.
 - Use **Show route tip** below the map for a level-specific hint.
+- Settings in the main menu control sound effects and nonessential glow effects.
 
 ### Winning routes
 

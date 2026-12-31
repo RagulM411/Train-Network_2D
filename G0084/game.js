@@ -13,7 +13,19 @@
   const progressReadout = document.getElementById("progress-readout");
   const resultAnnouncement = document.getElementById("result-announcement");
   const mainMenu = document.getElementById("main-menu");
+  const menuStartTab = document.getElementById("menu-start-tab");
+  const menuLevelsTab = document.getElementById("menu-levels-tab");
+  const menuSettingsTab = document.getElementById("menu-settings-tab");
+  const menuStartPanel = document.getElementById("menu-start-panel");
+  const menuLevelsPanel = document.getElementById("menu-levels-panel");
+  const menuSettingsPanel = document.getElementById("menu-settings-panel");
   const menuPlayButton = document.getElementById("menu-play-button");
+  const levelsPlayButton = document.getElementById("levels-play-button");
+  const homeSelectLevelButton = document.getElementById("home-select-level");
+  const levelChoiceButtons = document.querySelectorAll(".menu-level-choice");
+  const selectedLevelLabel = document.getElementById("selected-level-label");
+  const menuSoundButton = document.getElementById("menu-sound-button");
+  const menuMotionButton = document.getElementById("menu-motion-button");
   const gamePanels = document.querySelectorAll(".topbar, .board-wrap, .hint-row, .instruction-bar");
   const hintButton = document.getElementById("hint-button");
   const hintText = document.getElementById("hint-text");
@@ -122,6 +134,7 @@
     invalidTimer: 0,
     result: null,
     muted: false,
+    reduceMotion: reducedMotion.matches,
     audio: null,
     lastFrame: 0,
     heldKeys: new Set(),
@@ -161,6 +174,8 @@
     state.hazardPhase = level === 2 ? "warning" : "recovery";
     state.hazardRemaining = 0;
     state.lastFrame = 0;
+    updateMenuLevel();
+    updateSettingsButtons();
     hintText.hidden = true;
     hintButton.setAttribute("aria-expanded", "false");
     hintLabel.textContent = "Show route tip";
@@ -182,6 +197,46 @@
     hintText.textContent = state.level === 1
       ? "Click junction A once to send amber north, then click junction B once to route teal west. The highlighted lever shows the selected branch."
       : "Amber is already routed east. Click junction B once to send teal west. The crossing warns before closing; trains hold safely until it reopens.";
+  }
+
+  function showMenuPanel(panelName) {
+    const panels = {
+      start: [menuStartTab, menuStartPanel],
+      levels: [menuLevelsTab, menuLevelsPanel],
+      settings: [menuSettingsTab, menuSettingsPanel]
+    };
+    for (const [name, [tab, panel]] of Object.entries(panels)) {
+      const active = name === panelName;
+      tab.setAttribute("aria-selected", String(active));
+      panel.hidden = !active;
+    }
+  }
+
+  function updateMenuLevel() {
+    const name = state.level === 1 ? "ROUTE TRAINING" : "SHIFTING CORRIDOR";
+    selectedLevelLabel.textContent = `LEVEL 0${state.level} · ${name}`;
+    for (const button of levelChoiceButtons) {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.level) === state.level));
+    }
+  }
+
+  function selectMenuLevel(level) {
+    reset(level);
+    showMenuPanel("levels");
+  }
+
+  function enterGame() {
+    reset(state.level);
+    mainMenu.hidden = true;
+    for (const panel of gamePanels) panel.removeAttribute("inert");
+    startButton.focus();
+  }
+
+  function updateSettingsButtons() {
+    menuSoundButton.textContent = state.muted ? "Muted" : "Sound on";
+    menuSoundButton.setAttribute("aria-pressed", String(state.muted));
+    menuMotionButton.textContent = state.reduceMotion ? "On" : "Off";
+    menuMotionButton.setAttribute("aria-pressed", String(state.reduceMotion));
   }
 
   function toggleHint() {
@@ -717,7 +772,7 @@
       const p = trainPosition(train);
       const isMoving = !train.arrived && state.status === "running";
       ctx.save();
-      if (isMoving && !reducedMotion.matches) {
+      if (isMoving && !state.reduceMotion) {
         ctx.fillStyle = `${train.color}20`;
         ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
       }
@@ -898,15 +953,28 @@
     state.muted = !state.muted;
     muteButton.textContent = state.muted ? "Sound off" : "Sound on";
     muteButton.setAttribute("aria-pressed", String(state.muted));
+    updateSettingsButtons();
     if (!state.muted) unlockAudio();
   }
 
+  function toggleReducedMotion() {
+    state.reduceMotion = !state.reduceMotion;
+    updateSettingsButtons();
+    draw();
+  }
+
   startButton.addEventListener("click", start);
-  menuPlayButton.addEventListener("click", () => {
-    mainMenu.hidden = true;
-    for (const panel of gamePanels) panel.removeAttribute("inert");
-    startButton.focus();
-  });
+  menuStartTab.addEventListener("click", () => showMenuPanel("start"));
+  menuLevelsTab.addEventListener("click", () => showMenuPanel("levels"));
+  menuSettingsTab.addEventListener("click", () => showMenuPanel("settings"));
+  homeSelectLevelButton.addEventListener("click", () => showMenuPanel("levels"));
+  for (const button of levelChoiceButtons) {
+    button.addEventListener("click", () => selectMenuLevel(Number(button.dataset.level)));
+  }
+  menuPlayButton.addEventListener("click", enterGame);
+  levelsPlayButton.addEventListener("click", enterGame);
+  menuSoundButton.addEventListener("click", toggleMute);
+  menuMotionButton.addEventListener("click", toggleReducedMotion);
   hintButton.addEventListener("click", toggleHint);
   pauseButton.addEventListener("click", pause);
   nextButton.addEventListener("click", () => reset(2));
