@@ -2,7 +2,7 @@
 
 ## G0084 — Train Network
 
-Open `G0084/index.html` directly in a modern browser. No build step or external runtime dependencies are required.
+Open `G0084/index.html` directly in a modern browser. The main menu appears first; choose **Enter the signal room** to view the map and prepare your routes. No build step or external runtime dependencies are required.
 
 ### Controls
 
@@ -11,6 +11,7 @@ Open `G0084/index.html` directly in a modern browser. No build step or external 
 - Start dispatch from the button; Pause or `P` freezes the trains and timer. Resume from the button or `P`.
 - `R` or Retry resets the current level.
 - Mute toggles the original Web Audio feedback.
+- Use **Show route tip** below the map for a level-specific hint.
 
 ### Winning routes
 
@@ -20,6 +21,6 @@ Open `G0084/index.html` directly in a modern browser. No build step or external 
 
 ### Verification
 
-Verified locally in the browser at desktop and mobile sizes: both level wins and level transitions, pointer and keyboard routing, collision failure, Pause/Resume with a frozen clock, Retry/Play Again, mute/unmute, and responsive layout. No browser console errors were observed. The routes above are the intended winning sequence. No separate automated test suite is configured.
+Verified locally in the browser at desktop and mobile sizes: main-menu launch, both level-specific hints, both level wins and transitions, pointer and keyboard routing, collision failure, Pause/Resume with a frozen clock, Retry/Play Again, mute/unmute, and responsive layout. No browser console errors were observed. The routes above are the intended winning sequence. No separate automated test suite is configured.
 
 AI assistance: Copilot SDK in VS Code assisted with implementation and verification. Team changes: none.

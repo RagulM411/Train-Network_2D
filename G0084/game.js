@@ -12,6 +12,13 @@
   const timeReadout = document.getElementById("time-readout");
   const progressReadout = document.getElementById("progress-readout");
   const resultAnnouncement = document.getElementById("result-announcement");
+  const mainMenu = document.getElementById("main-menu");
+  const menuPlayButton = document.getElementById("menu-play-button");
+  const gamePanels = document.querySelectorAll(".topbar, .board-wrap, .hint-row, .instruction-bar");
+  const hintButton = document.getElementById("hint-button");
+  const hintText = document.getElementById("hint-text");
+  const hintLabel = hintButton.querySelector(".hint-label");
+  const hintChevron = hintButton.querySelector(".hint-chevron");
   const levelTag = document.getElementById("level-tag");
   const startButton = document.getElementById("start-button");
   const pauseButton = document.getElementById("pause-button");
@@ -154,6 +161,11 @@
     state.hazardPhase = level === 2 ? "warning" : "recovery";
     state.hazardRemaining = 0;
     state.lastFrame = 0;
+    hintText.hidden = true;
+    hintButton.setAttribute("aria-expanded", "false");
+    hintLabel.textContent = "Show route tip";
+    hintChevron.textContent = "+";
+    updateHint();
     setInstruction(level === 1
       ? "Set the amber switch to the upper line and the teal switch to the west line. Then start dispatch."
       : "Route amber east through the shifting crossing. Set teal west, then dispatch before the 30-second limit.");
@@ -164,6 +176,20 @@
 
   function setInstruction(text) {
     instruction.textContent = text;
+  }
+
+  function updateHint() {
+    hintText.textContent = state.level === 1
+      ? "Click junction A once to send amber north, then click junction B once to route teal west. The highlighted lever shows the selected branch."
+      : "Amber is already routed east. Click junction B once to send teal west. The crossing warns before closing; trains hold safely until it reopens.";
+  }
+
+  function toggleHint() {
+    const expanded = hintButton.getAttribute("aria-expanded") === "true";
+    hintButton.setAttribute("aria-expanded", String(!expanded));
+    hintText.hidden = expanded;
+    hintLabel.textContent = expanded ? "Show route tip" : "Hide route tip";
+    hintChevron.textContent = expanded ? "+" : "−";
   }
 
   function syncControls() {
@@ -876,6 +902,12 @@
   }
 
   startButton.addEventListener("click", start);
+  menuPlayButton.addEventListener("click", () => {
+    mainMenu.hidden = true;
+    for (const panel of gamePanels) panel.removeAttribute("inert");
+    startButton.focus();
+  });
+  hintButton.addEventListener("click", toggleHint);
   pauseButton.addEventListener("click", pause);
   nextButton.addEventListener("click", () => reset(2));
   playAgainButton.addEventListener("click", () => reset(1));
