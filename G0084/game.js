@@ -16,9 +16,13 @@
   const menuStartTab = document.getElementById("menu-start-tab");
   const menuLevelsTab = document.getElementById("menu-levels-tab");
   const menuSettingsTab = document.getElementById("menu-settings-tab");
+  const menuSoundTab = document.getElementById("menu-sound-tab");
+  const menuHowToTab = document.getElementById("menu-howto-tab");
   const menuStartPanel = document.getElementById("menu-start-panel");
   const menuLevelsPanel = document.getElementById("menu-levels-panel");
   const menuSettingsPanel = document.getElementById("menu-settings-panel");
+  const menuSoundPanel = document.getElementById("menu-sound-panel");
+  const menuHowToPanel = document.getElementById("menu-howto-panel");
   const menuPlayButton = document.getElementById("menu-play-button");
   const levelsPlayButton = document.getElementById("levels-play-button");
   const homeSelectLevelButton = document.getElementById("home-select-level");
@@ -203,7 +207,9 @@
     const panels = {
       start: [menuStartTab, menuStartPanel],
       levels: [menuLevelsTab, menuLevelsPanel],
-      settings: [menuSettingsTab, menuSettingsPanel]
+      settings: [menuSettingsTab, menuSettingsPanel],
+      sound: [menuSoundTab, menuSoundPanel],
+      howto: [menuHowToTab, menuHowToPanel]
     };
     for (const [name, [tab, panel]] of Object.entries(panels)) {
       const active = name === panelName;
@@ -967,6 +973,8 @@
   menuStartTab.addEventListener("click", () => showMenuPanel("start"));
   menuLevelsTab.addEventListener("click", () => showMenuPanel("levels"));
   menuSettingsTab.addEventListener("click", () => showMenuPanel("settings"));
+  menuSoundTab.addEventListener("click", () => showMenuPanel("sound"));
+  menuHowToTab.addEventListener("click", () => showMenuPanel("howto"));
   homeSelectLevelButton.addEventListener("click", () => showMenuPanel("levels"));
   for (const button of levelChoiceButtons) {
     button.addEventListener("click", () => selectMenuLevel(Number(button.dataset.level)));
