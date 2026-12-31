@@ -9,45 +9,18 @@
 </head>
 <body>
   <main class="game-shell">
-    <section id="main-menu" class="main-menu" role="dialog" aria-modal="true" aria-label="Train Network main menu">
+    <section id="main-menu" class="main-menu" role="dialog" aria-modal="true" aria-labelledby="main-menu-title">
       <div class="menu-card">
-        <div class="menu-brand">
-          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-          <div>
-            <p class="eyebrow">RAIL OPERATIONS · G0084</p>
-            <span class="menu-brand-name">TRAIN NETWORK</span>
-          </div>
-        </div>
-        <nav class="menu-nav" role="tablist" aria-label="Main menu">
-          <button id="menu-start-tab" class="menu-tab" role="tab" aria-selected="true" aria-controls="menu-start-panel">Start</button>
-          <button id="menu-levels-tab" class="menu-tab" role="tab" aria-selected="false" aria-controls="menu-levels-panel">Select level</button>
-          <button id="menu-settings-tab" class="menu-tab" role="tab" aria-selected="false" aria-controls="menu-settings-panel">Settings</button>
-          <button id="menu-sound-tab" class="menu-tab" role="tab" aria-selected="false" aria-controls="menu-sound-panel">Sound</button>
-          <button id="menu-howto-tab" class="menu-tab" role="tab" aria-selected="false" aria-controls="menu-howto-panel">How to play</button>
+        <h2 id="main-menu-title" class="sr-only">Train Network main menu</h2>
+        <nav class="menu-nav" aria-label="Main menu">
+          <button id="menu-start-button" class="menu-option menu-option-start" type="button">Start</button>
+          <button id="menu-levels-tab" class="menu-option" type="button" aria-expanded="false" aria-controls="menu-levels-panel">Select level</button>
+          <button id="menu-settings-tab" class="menu-option" type="button" aria-expanded="false" aria-controls="menu-settings-panel">Settings</button>
+          <button id="menu-howto-tab" class="menu-option" type="button" aria-expanded="false" aria-controls="menu-howto-panel">How to play</button>
         </nav>
 
-        <section id="menu-start-panel" class="menu-panel" role="tabpanel" aria-labelledby="menu-start-tab">
-          <div class="menu-route-art" aria-hidden="true">
-            <span class="route-node route-node-a"></span>
-            <span class="route-line"></span>
-            <span class="route-switch"></span>
-            <span class="route-line route-line-short"></span>
-            <span class="route-node route-node-b"></span>
-            <span class="route-caption">NORTH TERMINAL · SIGNAL DISTRICT</span>
-          </div>
-          <h2 id="menu-title">Plan the line.<br><span>Keep the city moving.</span></h2>
-          <p class="menu-intro">Set the junctions, dispatch both trains, and bring them through safely. One network. Two increasingly tricky shifts.</p>
-          <div class="selected-level">
-            <div><small>SELECTED ROUTE</small><strong id="selected-level-label">LEVEL 01 · ROUTE TRAINING</strong></div>
-            <button id="home-select-level" class="text-button">Change</button>
-          </div>
-          <button id="menu-play-button" class="button button-primary menu-play-button">Start game <span aria-hidden="true">→</span></button>
-          <p class="menu-footnote">BEST EXPERIENCED WITH SOUND ON · MUTE ANYTIME</p>
-        </section>
-
-        <section id="menu-levels-panel" class="menu-panel" role="tabpanel" aria-labelledby="menu-levels-tab" hidden>
+        <section id="menu-levels-panel" class="menu-panel" role="region" aria-labelledby="menu-levels-tab" hidden>
           <h2 class="menu-panel-title">Select a level</h2>
-          <p class="menu-panel-copy">Choose your shift. Both routes are available from the signal room.</p>
           <div class="menu-levels">
             <button class="menu-level-choice" data-level="1" aria-pressed="true">
               <span class="menu-level-number">01</span>
@@ -63,33 +36,22 @@
           <button id="levels-play-button" class="button button-primary menu-play-button">Start selected level <span aria-hidden="true">→</span></button>
         </section>
 
-        <section id="menu-settings-panel" class="menu-panel" role="tabpanel" aria-labelledby="menu-settings-tab" hidden>
+        <section id="menu-settings-panel" class="menu-panel" role="region" aria-labelledby="menu-settings-tab" hidden>
           <h2 class="menu-panel-title">Settings</h2>
-          <p class="menu-panel-copy">Adjust visual effects for your preference.</p>
           <div class="settings-list">
+            <div class="settings-row">
+              <div><strong>Sound effects</strong><small>Route changes, warnings, and arrivals</small></div>
+              <button id="menu-sound-button" class="setting-toggle" aria-pressed="false">Sound on</button>
+            </div>
             <div class="settings-row">
               <div><strong>Reduced motion</strong><small>Reduce nonessential glow effects</small></div>
               <button id="menu-motion-button" class="setting-toggle" aria-pressed="false">Off</button>
             </div>
           </div>
-          <p class="menu-footnote">VISUAL PREFERENCE APPLIES IMMEDIATELY</p>
         </section>
 
-        <section id="menu-sound-panel" class="menu-panel" role="tabpanel" aria-labelledby="menu-sound-tab" hidden>
-          <h2 class="menu-panel-title">Sound</h2>
-          <p class="menu-panel-copy">Toggle route, warning, and arrival sound effects.</p>
-          <div class="settings-list">
-            <div class="settings-row">
-              <div><strong>Sound effects</strong><small>Can also be changed during a shift</small></div>
-              <button id="menu-sound-button" class="setting-toggle" aria-pressed="false">Sound on</button>
-            </div>
-          </div>
-          <p class="menu-footnote">SOUND STARTS AFTER YOUR FIRST GAME ACTION</p>
-        </section>
-
-        <section id="menu-howto-panel" class="menu-panel" role="tabpanel" aria-labelledby="menu-howto-tab" hidden>
+        <section id="menu-howto-panel" class="menu-panel" role="region" aria-labelledby="menu-howto-tab" hidden>
           <h2 class="menu-panel-title">How to play</h2>
-          <p class="menu-panel-copy">Plan a safe route for both trains before dispatch.</p>
           <div class="howto-objective">
             <strong>OBJECTIVE</strong>
             <span>Reach both stations without collisions. Level 2 adds shifting track and a 30-second limit.</span>

@@ -13,21 +13,15 @@
   const progressReadout = document.getElementById("progress-readout");
   const resultAnnouncement = document.getElementById("result-announcement");
   const mainMenu = document.getElementById("main-menu");
-  const menuStartTab = document.getElementById("menu-start-tab");
+  const menuStartButton = document.getElementById("menu-start-button");
   const menuLevelsTab = document.getElementById("menu-levels-tab");
   const menuSettingsTab = document.getElementById("menu-settings-tab");
-  const menuSoundTab = document.getElementById("menu-sound-tab");
   const menuHowToTab = document.getElementById("menu-howto-tab");
-  const menuStartPanel = document.getElementById("menu-start-panel");
   const menuLevelsPanel = document.getElementById("menu-levels-panel");
   const menuSettingsPanel = document.getElementById("menu-settings-panel");
-  const menuSoundPanel = document.getElementById("menu-sound-panel");
   const menuHowToPanel = document.getElementById("menu-howto-panel");
-  const menuPlayButton = document.getElementById("menu-play-button");
   const levelsPlayButton = document.getElementById("levels-play-button");
-  const homeSelectLevelButton = document.getElementById("home-select-level");
   const levelChoiceButtons = document.querySelectorAll(".menu-level-choice");
-  const selectedLevelLabel = document.getElementById("selected-level-label");
   const menuSoundButton = document.getElementById("menu-sound-button");
   const menuMotionButton = document.getElementById("menu-motion-button");
   const gamePanels = document.querySelectorAll(".topbar, .board-wrap, .hint-row, .instruction-bar");
@@ -205,22 +199,28 @@
 
   function showMenuPanel(panelName) {
     const panels = {
-      start: [menuStartTab, menuStartPanel],
       levels: [menuLevelsTab, menuLevelsPanel],
       settings: [menuSettingsTab, menuSettingsPanel],
-      sound: [menuSoundTab, menuSoundPanel],
       howto: [menuHowToTab, menuHowToPanel]
     };
     for (const [name, [tab, panel]] of Object.entries(panels)) {
       const active = name === panelName;
-      tab.setAttribute("aria-selected", String(active));
+      tab.setAttribute("aria-expanded", String(active));
       panel.hidden = !active;
     }
   }
 
+  function toggleMenuPanel(panelName) {
+    const buttons = {
+      levels: menuLevelsTab,
+      settings: menuSettingsTab,
+      howto: menuHowToTab
+    };
+    const isOpen = buttons[panelName].getAttribute("aria-expanded") === "true";
+    showMenuPanel(isOpen ? null : panelName);
+  }
+
   function updateMenuLevel() {
-    const name = state.level === 1 ? "ROUTE TRAINING" : "SHIFTING CORRIDOR";
-    selectedLevelLabel.textContent = `LEVEL 0${state.level} · ${name}`;
     for (const button of levelChoiceButtons) {
       button.setAttribute("aria-pressed", String(Number(button.dataset.level) === state.level));
     }
@@ -970,16 +970,13 @@
   }
 
   startButton.addEventListener("click", start);
-  menuStartTab.addEventListener("click", () => showMenuPanel("start"));
-  menuLevelsTab.addEventListener("click", () => showMenuPanel("levels"));
-  menuSettingsTab.addEventListener("click", () => showMenuPanel("settings"));
-  menuSoundTab.addEventListener("click", () => showMenuPanel("sound"));
-  menuHowToTab.addEventListener("click", () => showMenuPanel("howto"));
-  homeSelectLevelButton.addEventListener("click", () => showMenuPanel("levels"));
+  menuStartButton.addEventListener("click", enterGame);
+  menuLevelsTab.addEventListener("click", () => toggleMenuPanel("levels"));
+  menuSettingsTab.addEventListener("click", () => toggleMenuPanel("settings"));
+  menuHowToTab.addEventListener("click", () => toggleMenuPanel("howto"));
   for (const button of levelChoiceButtons) {
     button.addEventListener("click", () => selectMenuLevel(Number(button.dataset.level)));
   }
-  menuPlayButton.addEventListener("click", enterGame);
   levelsPlayButton.addEventListener("click", enterGame);
   menuSoundButton.addEventListener("click", toggleMute);
   menuMotionButton.addEventListener("click", toggleReducedMotion);
