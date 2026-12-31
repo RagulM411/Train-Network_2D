@@ -10,14 +10,17 @@
 <body>
   <main class="game-shell">
     <header class="topbar">
-      <div>
-        <p class="eyebrow">SIGNAL DESK / G0084</p>
-        <h1>Train Network</h1>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div>
+          <p class="eyebrow">RAIL OPERATIONS · G0084</p>
+          <h1>Train Network</h1>
+        </div>
       </div>
       <div class="readouts" aria-label="Game status">
         <div class="readout"><span>STAGE</span><strong id="stage-readout">01 / 02</strong></div>
-        <div class="readout"><span>TIME</span><strong id="time-readout">00:00</strong></div>
-        <div class="readout"><span>TRAINS</span><strong id="progress-readout">0 / 2</strong></div>
+        <div class="readout readout-time"><span id="time-label">ELAPSED</span><strong id="time-readout">00:00</strong></div>
+        <div class="readout"><span>ARRIVED</span><strong id="progress-readout">0 / 2</strong></div>
       </div>
     </header>
 
@@ -28,6 +31,7 @@
       <div class="level-tag" id="level-tag">LEVEL 01 · ROUTE TRAINING</div>
       <div class="board-controls" aria-label="Game actions">
         <button id="start-button" class="button button-primary">Start dispatch</button>
+        <button id="pause-button" class="button button-quiet" hidden>Pause</button>
         <button id="next-button" class="button button-primary" hidden>Next level</button>
         <button id="play-again-button" class="button button-primary" hidden>Play again</button>
         <button id="retry-button" class="button button-quiet">Retry <kbd>R</kbd></button>
@@ -36,8 +40,17 @@
     </section>
 
     <footer class="instruction-bar">
-      <p id="instruction" aria-live="polite">Set the amber switch to the upper line and the teal switch to the west line. Then start dispatch.</p>
-      <p class="bindings">CLICK A SWITCH <span>·</span> ← → SELECT <span>·</span> SPACE ROUTE <span>·</span> R RETRY</p>
+      <div class="brief-copy">
+        <span class="brief-kicker">DISPATCH NOTE</span>
+        <p id="instruction" aria-live="polite">Set the amber switch to the upper line and the teal switch to the west line. Then start dispatch.</p>
+      </div>
+      <p class="bindings" aria-label="Controls">
+        <span class="binding"><b>CLICK</b> switch</span>
+        <span class="binding"><b>← →</b> select</span>
+        <span class="binding"><b>SPACE</b> route</span>
+        <span class="binding"><b>P</b> pause</span>
+        <span class="binding"><b>R</b> retry</span>
+      </p>
     </footer>
     <p class="sr-only" id="result-announcement" aria-live="assertive"></p>
   </main>

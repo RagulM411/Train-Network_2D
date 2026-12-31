@@ -8,11 +8,13 @@
   const ctx = canvas.getContext("2d");
   const instruction = document.getElementById("instruction");
   const stageReadout = document.getElementById("stage-readout");
+  const timeLabel = document.getElementById("time-label");
   const timeReadout = document.getElementById("time-readout");
   const progressReadout = document.getElementById("progress-readout");
   const resultAnnouncement = document.getElementById("result-announcement");
   const levelTag = document.getElementById("level-tag");
   const startButton = document.getElementById("start-button");
+  const pauseButton = document.getElementById("pause-button");
   const nextButton = document.getElementById("next-button");
   const retryButton = document.getElementById("retry-button");
   const playAgainButton = document.getElementById("play-again-button");
@@ -166,6 +168,7 @@
 
   function syncControls() {
     startButton.hidden = !(state.status === "ready" || state.status === "paused");
+    pauseButton.hidden = state.status !== "running";
     nextButton.hidden = !(state.status === "won" && state.level === 1);
     playAgainButton.hidden = !(state.status === "won" && state.level === 2);
     startButton.textContent = state.status === "paused" ? "Resume dispatch" : "Start dispatch";
@@ -179,22 +182,34 @@
 
   function updateHud() {
     stageReadout.textContent = `0${state.level} / 02`;
+    timeLabel.textContent = state.timeLeft === null ? "ELAPSED" : "TIME LEFT";
     timeReadout.textContent = state.timeLeft === null ? formatTime(state.elapsed) : formatTime(state.timeLeft);
     progressReadout.textContent = `${state.trains.filter((train) => train.arrived).length} / ${state.trains.length}`;
   }
 
   function start() {
     if (state.status !== "ready" && state.status !== "paused") return;
+    const resuming = state.status === "paused";
     unlockAudio();
     state.status = "running";
     state.lastFrame = 0;
-    if (state.level === 1) {
+    if (resuming) {
+      setInstruction("Dispatch resumed. Watch the switches and keep both trains moving safely.");
+    } else if (state.level === 1) {
       setInstruction("Watch both trains. Click a junction or use ← → and Space to change the selected route.");
     } else {
       setInstruction("The crossing gives a warning before it closes. Keep both trains clear and reach both stations before time runs out.");
       playTone(330, 0.1, "square");
     }
     syncControls();
+  }
+
+  function pause() {
+    if (state.status !== "running") return;
+    state.status = "paused";
+    setInstruction("Dispatch paused. Resume when you are ready; the clock and trains are holding.");
+    syncControls();
+    draw();
   }
 
   function retry() {
@@ -368,8 +383,8 @@
     const from = position(train.from);
     const to = position(train.to);
     const angle = train.from === train.to ? 0 : Math.atan2(to.y - from.y, to.x - from.x);
-    const halfWidth = 14;
-    const halfHeight = 9;
+    const halfWidth = 19;
+    const halfHeight = 13;
     const extentX = Math.abs(Math.cos(angle)) * halfWidth + Math.abs(Math.sin(angle)) * halfHeight;
     const extentY = Math.abs(Math.sin(angle)) * halfWidth + Math.abs(Math.cos(angle)) * halfHeight;
     return { left: p.x - extentX, right: p.x + extentX, top: p.y - extentY, bottom: p.y + extentY };
@@ -414,22 +429,59 @@
   }
 
   function drawBackground() {
-    ctx.fillStyle = COLORS.background;
+    const backdrop = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
+    backdrop.addColorStop(0, "#122126");
+    backdrop.addColorStop(0.55, "#1c3032");
+    backdrop.addColorStop(1, "#142326");
+    ctx.fillStyle = backdrop;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    ctx.strokeStyle = COLORS.grid;
+    ctx.strokeStyle = "rgba(151, 175, 159, .045)";
     ctx.lineWidth = 1;
-    for (let x = 35; x < WIDTH; x += 32) {
+    for (let x = 30; x < WIDTH; x += 36) {
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, HEIGHT); ctx.stroke();
     }
-    for (let y = 18; y < HEIGHT; y += 32) {
+    for (let y = 18; y < HEIGHT; y += 36) {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WIDTH, y); ctx.stroke();
     }
-    ctx.fillStyle = "rgba(15, 26, 29, .45)";
+    const mapSurface = ctx.createLinearGradient(30, 60, 930, 500);
+    mapSurface.addColorStop(0, "rgba(18, 31, 33, .77)");
+    mapSurface.addColorStop(1, "rgba(12, 24, 27, .7)");
+    ctx.fillStyle = mapSurface;
     ctx.fillRect(28, 62, WIDTH - 56, HEIGHT - 92);
-    ctx.strokeStyle = "rgba(111, 143, 132, .18)";
+    drawDistrictBlocks();
+    ctx.strokeStyle = "rgba(130, 165, 147, .28)";
+    ctx.lineWidth = 1;
     ctx.strokeRect(28.5, 62.5, WIDTH - 57, HEIGHT - 93);
-    drawText("SIGNAL DISTRICT  /  NORTH TERMINAL", 48, 88, 9, COLORS.muted, "left", "500");
-    drawText("TRACK CONTROL", 48, 505, 9, COLORS.muted, "left", "500");
+    drawText("NORTH TERMINAL  /  SIGNAL DISTRICT", 48, 88, 11, "#9ab0a5", "left", "600");
+    drawText("ROUTE CONTROL  ·  LIVE RAIL MAP", 48, 505, 10, "#7f9990", "left", "500");
+  }
+
+  function drawDistrictBlocks() {
+    const blocks = [
+      [76, 112, 82, 44], [176, 108, 116, 50], [680, 108, 92, 48], [792, 112, 98, 42],
+      [71, 351, 40, 43], [745, 345, 126, 40], [279, 458, 93, 26], [514, 458, 124, 26],
+      [700, 458, 105, 26]
+    ];
+    for (const [x, y, width, height] of blocks) {
+      ctx.fillStyle = "rgba(68, 91, 79, .16)";
+      ctx.fillRect(x, y, width, height);
+      ctx.strokeStyle = "rgba(146, 174, 151, .2)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + .5, y + .5, width - 1, height - 1);
+      ctx.fillStyle = "rgba(177, 196, 163, .19)";
+      const columns = Math.max(2, Math.floor(width / 18));
+      const rows = Math.max(1, Math.floor(height / 16));
+      for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+          ctx.fillRect(x + 7 + column * 16, y + 7 + row * 13, 4, 3);
+        }
+      }
+    }
+    ctx.strokeStyle = "rgba(112, 146, 130, .12)";
+    ctx.setLineDash([4, 7]);
+    ctx.beginPath(); ctx.moveTo(53, 166); ctx.lineTo(907, 166); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(53, 448); ctx.lineTo(907, 448); ctx.stroke();
+    ctx.setLineDash([]);
   }
 
   function drawNetwork() {
@@ -439,50 +491,76 @@
       const b = position(to);
       ctx.lineCap = "round";
       ctx.strokeStyle = COLORS.railEdge;
-      ctx.lineWidth = 13;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      ctx.strokeStyle = COLORS.rail;
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 20;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       drawSleepers(a, b);
       if (state.status === "running") drawRouteGlow(from, to, a, b);
+      drawRail(a, b, -5);
+      drawRail(a, b, 5);
     }
     for (const id of Object.keys(nodes)) {
       const node = position(id);
-      ctx.fillStyle = "#18272b";
-      ctx.beginPath(); ctx.arc(node.x, node.y, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#78908a";
+      ctx.fillStyle = "rgba(11, 20, 22, .9)";
+      ctx.beginPath(); ctx.arc(node.x, node.y, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#748b7f";
       ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(node.x, node.y, 5, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(node.x, node.y, 6, 0, Math.PI * 2); ctx.stroke();
     }
+  }
+
+  function drawRail(a, b, offset) {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const nx = -dy / length * offset;
+    const ny = dx / length * offset;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#152124";
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(a.x + nx, a.y + ny); ctx.lineTo(b.x + nx, b.y + ny); ctx.stroke();
+    const rail = ctx.createLinearGradient(a.x + nx, a.y + ny - 1, b.x + nx, b.y + ny + 1);
+    rail.addColorStop(0, "#657d77");
+    rail.addColorStop(.5, "#a9b8a8");
+    rail.addColorStop(1, "#617970");
+    ctx.strokeStyle = rail;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(a.x + nx, a.y + ny); ctx.lineTo(b.x + nx, b.y + ny); ctx.stroke();
+    ctx.strokeStyle = "rgba(232, 236, 214, .42)";
+    ctx.lineWidth = .7;
+    ctx.beginPath(); ctx.moveTo(a.x + nx, a.y + ny - .7); ctx.lineTo(b.x + nx, b.y + ny - .7); ctx.stroke();
   }
 
   function drawSleepers(a, b) {
     const dx = b.x - a.x;
     const dy = b.y - a.y;
-    const length = Math.hypot(dx, dy);
-    const count = Math.floor(length / 18);
-    ctx.strokeStyle = "rgba(190, 196, 171, .42)";
-    ctx.lineWidth = 2;
-    for (let i = 1; i < count; i++) {
-      const t = i / count;
+    const length = Math.hypot(dx, dy) || 1;
+    const nx = -dy / length;
+    const ny = dx / length;
+    ctx.lineCap = "round";
+    for (let distance = 10; distance < length - 8; distance += 19) {
+      const t = distance / length;
       const x = a.x + dx * t;
       const y = a.y + dy * t;
       ctx.beginPath();
-      if (Math.abs(dx) > Math.abs(dy)) {
-        ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 6);
-      } else {
-        ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y);
-      }
-      ctx.stroke();
+      ctx.strokeStyle = "#171f1e";
+      ctx.lineWidth = 9;
+      ctx.moveTo(x - nx * 9, y - ny * 9); ctx.lineTo(x + nx * 9, y + ny * 9); ctx.stroke();
+      ctx.beginPath();
+      ctx.strokeStyle = "#615744";
+      ctx.lineWidth = 6;
+      ctx.moveTo(x - nx * 8, y - ny * 8); ctx.lineTo(x + nx * 8, y + ny * 8); ctx.stroke();
+      ctx.beginPath();
+      ctx.strokeStyle = "rgba(213, 194, 143, .38)";
+      ctx.lineWidth = 1;
+      ctx.moveTo(x - nx * 6, y - ny * 6); ctx.lineTo(x + nx * 6, y + ny * 6); ctx.stroke();
     }
   }
 
   function drawRouteGlow(from, to, a, b) {
     const active = state.trains.some((train) => train.from === from && train.to === to || train.from === to && train.to === from);
     if (!active) return;
-    ctx.strokeStyle = "rgba(243, 197, 104, .28)";
-    ctx.lineWidth = 12;
+    ctx.strokeStyle = "rgba(243, 197, 104, .18)";
+    ctx.lineWidth = 14;
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   }
 
@@ -493,20 +571,47 @@
       const isStart = node.kind === "start";
       const train = state.trains.find((candidate) => isStart ? candidate.start === id : candidate.goal === id);
       const arrived = Boolean(train && train.arrived);
-      ctx.fillStyle = arrived ? "rgba(167, 212, 136, .18)" : "rgba(13, 23, 26, .9)";
-      ctx.strokeStyle = arrived ? COLORS.green : isStart ? "#a4b4a8" : "#e0d9b3";
-      ctx.lineWidth = arrived ? 2 : 1.4;
-      ctx.beginPath(); ctx.arc(p.x, p.y, isStart ? 17 : 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      if (isStart) {
-        drawText("IN", p.x, p.y + 3, 8, "#dce6dc", "center", "500");
-      } else {
-        ctx.strokeStyle = arrived ? COLORS.green : "#e9e5cb";
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 9, Math.PI * .18, Math.PI * .82); ctx.stroke();
-        ctx.beginPath(); ctx.arc(p.x, p.y, 9, Math.PI * 1.18, Math.PI * 1.82); ctx.stroke();
+      const platformY = p.y < 350 ? p.y + 27 : p.y - 27;
+      ctx.fillStyle = "rgba(10, 20, 22, .88)";
+      ctx.strokeStyle = "rgba(184, 197, 171, .42)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(p.x - 26, platformY - 5, 52, 10, 3); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(215, 215, 186, .4)";
+      ctx.lineWidth = 1;
+      for (let mark = -17; mark <= 17; mark += 8) {
+        ctx.beginPath(); ctx.moveTo(p.x + mark, platformY - 2); ctx.lineTo(p.x + mark, platformY + 2); ctx.stroke();
       }
-      drawText(node.label, p.x, p.y + (isStart ? 34 : -27), 9, arrived ? COLORS.green : "#bdc9bc", "center", "500");
+      ctx.fillStyle = arrived ? "rgba(167, 212, 136, .22)" : "rgba(13, 23, 26, .96)";
+      ctx.strokeStyle = arrived ? COLORS.green : isStart ? "#a4b4a8" : "#e0d9b3";
+      ctx.lineWidth = arrived ? 2.4 : 1.6;
+      ctx.beginPath(); ctx.arc(p.x, p.y, isStart ? 18 : 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = arrived ? COLORS.green : "rgba(226, 232, 210, .78)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 13, 0, Math.PI * 2); ctx.stroke();
+      if (isStart) {
+        drawText("IN", p.x, p.y + 1, 9, "#e8eee1", "center", "700");
+      } else {
+        ctx.fillStyle = arrived ? COLORS.green : "#e2d9b2";
+        ctx.fillRect(p.x - 7, p.y - 2, 14, 4);
+        ctx.fillStyle = "#263739";
+        ctx.fillRect(p.x - 4, p.y - 1, 8, 2);
+      }
+      const labelY = isStart ? p.y + 45 : p.y - 42;
+      drawPillLabel(node.label, p.x, labelY, 10, arrived ? COLORS.green : "#d0dace");
     }
+  }
+
+  function drawPillLabel(text, x, y, size, color) {
+    ctx.save();
+    ctx.font = `700 ${size}px Consolas, monospace`;
+    const width = ctx.measureText(text).width + 16;
+    const height = size + 10;
+    ctx.fillStyle = "rgba(14, 25, 27, .92)";
+    ctx.strokeStyle = "rgba(157, 181, 164, .22)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(x - width / 2, y - height / 2, width, height, 4); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    drawText(text, x, y, size, color, "center", "700");
   }
 
   function drawSwitches() {
@@ -514,34 +619,55 @@
       const p = position(nodeId);
       const selected = nodeId === state.selectedSwitch;
       const invalid = state.invalidTimer > 0 && selected;
-      const color = invalid ? COLORS.red : selected ? COLORS.amber : "#9cafa3";
+      const hazardActive = state.level === 2 && nodeId === "J2" && hazardState().phase === "active";
+      const color = invalid || hazardActive ? COLORS.red : selected ? COLORS.amber : "#9cafa3";
       const routeChoices = state.network.links[nodeId].filter((neighbor) => neighbor !== SWITCH_ENTRIES[nodeId]);
       const route = position(routeChoices[state.switches[nodeId] % routeChoices.length]);
       ctx.strokeStyle = selected ? "rgba(240, 191, 97, .86)" : "rgba(156, 175, 163, .5)";
-      ctx.lineWidth = selected ? 4 : 2;
+      ctx.lineWidth = selected ? 5 : 3;
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
       ctx.lineTo(p.x + (route.x - p.x) * .32, p.y + (route.y - p.y) * .32);
       ctx.stroke();
+      ctx.fillStyle = selected ? "rgba(240, 191, 97, .14)" : "rgba(14, 25, 27, .92)";
+      ctx.beginPath(); ctx.arc(p.x, p.y, selected ? 21 : 18, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "rgba(17, 29, 32, .94)";
       ctx.strokeStyle = color;
-      ctx.lineWidth = selected ? 2.5 : 1.4;
-      ctx.beginPath(); ctx.arc(p.x, p.y, selected ? 16 : 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      const angle = (state.switches[nodeId] * Math.PI * 2) / Math.max(2, state.network.links[nodeId].length - 1) - Math.PI / 2;
+      ctx.lineWidth = selected ? 2.5 : 1.6;
+      ctx.beginPath(); ctx.arc(p.x, p.y, selected ? 17 : 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const angle = Math.atan2(route.y - p.y, route.x - p.x);
       ctx.strokeStyle = color;
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
-      ctx.lineTo(p.x + Math.cos(angle) * 9, p.y + Math.sin(angle) * 9);
+      ctx.lineTo(p.x + Math.cos(angle) * 12, p.y + Math.sin(angle) * 12);
       ctx.stroke();
       ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
-      drawText(state.network.nodes[nodeId].label, p.x, p.y - 23, 8, selected ? COLORS.amber : COLORS.muted, "center", "500");
+      ctx.beginPath(); ctx.arc(p.x + Math.cos(angle) * 12, p.y + Math.sin(angle) * 12, 3, 0, Math.PI * 2); ctx.fill();
+      drawSignal(p.x + 25, p.y - 24, hazardActive ? COLORS.red : state.status === "running" ? COLORS.green : COLORS.amber);
+      drawPillLabel(state.network.nodes[nodeId].label, p.x, p.y - 30, 9, selected ? COLORS.amber : "#b4c3b8");
     }
     if (state.hintVisible && state.level === 1 && state.status === "ready") {
-      drawText("CLICK TO SET", position("J1").x, position("J1").y + 43, 9, COLORS.amber, "center", "500");
-      drawText("CLICK TO SET", position("J3").x, position("J3").y + 40, 9, COLORS.teal, "center", "500");
+      drawPillLabel("CLICK TO ROUTE", position("J1").x, position("J1").y + 48, 8, COLORS.amber);
+      drawPillLabel("CLICK TO ROUTE", position("J3").x, position("J3").y + 48, 8, COLORS.teal);
     }
+  }
+
+  function drawSignal(x, y, color) {
+    ctx.strokeStyle = "#81948a";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, y + 9); ctx.lineTo(x, y + 20); ctx.stroke();
+    ctx.fillStyle = "#111d20";
+    ctx.strokeStyle = "#81948a";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(x - 5, y - 9, 10, 19, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 7;
+    ctx.beginPath(); ctx.arc(x, y - 3, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#52625c";
+    ctx.beginPath(); ctx.arc(x, y + 4, 2, 0, Math.PI * 2); ctx.fill();
   }
 
   function drawHazard() {
@@ -554,10 +680,10 @@
     ctx.strokeStyle = color;
     ctx.globalAlpha = hazard.phase === "recovery" ? .55 : .9;
     ctx.lineWidth = hazard.phase === "active" ? 4 : 2;
-    ctx.beginPath(); ctx.arc(p.x, p.y, 29, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(p.x, p.y, 34, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
     const label = hazard.phase === "active" ? "CLOSED" : hazard.phase === "warning" ? "CLOSING" : "OPEN";
-    drawText(`${label}  ${hazard.remaining.toFixed(1)}s`, p.x, p.y + 46, 9, color, "center", "500");
+    drawPillLabel(`${label} · ${hazard.remaining.toFixed(1)}s`, p.x, p.y + 53, 10, color);
   }
 
   function drawTrains() {
@@ -566,48 +692,91 @@
       const isMoving = !train.arrived && state.status === "running";
       ctx.save();
       if (isMoving && !reducedMotion.matches) {
-        ctx.fillStyle = `${train.color}25`;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 19, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `${train.color}20`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
       }
       ctx.translate(p.x, p.y);
       const next = position(train.to);
       const current = position(train.from);
       const angle = Math.atan2(next.y - current.y, next.x - current.x);
       ctx.rotate(train.from === train.to ? 0 : angle);
-      ctx.fillStyle = "#122126";
-      ctx.strokeStyle = train.color;
+      ctx.fillStyle = "rgba(0, 0, 0, .45)";
+      ctx.beginPath(); ctx.ellipse(0, 10, 20, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#10191b";
+      for (const wheelX of [-11, 7]) {
+        for (const wheelY of [-9, 9]) {
+          ctx.beginPath(); ctx.arc(wheelX, wheelY, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#85958a";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = "#53645f";
+          ctx.beginPath(); ctx.arc(wheelX, wheelY, 1.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#10191b";
+        }
+      }
+      const body = ctx.createLinearGradient(0, -9, 0, 9);
+      body.addColorStop(0, train.color);
+      body.addColorStop(.42, train.color);
+      body.addColorStop(1, "#6c7163");
+      ctx.fillStyle = body;
+      ctx.strokeStyle = "#172326";
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(-14, -9, 28, 18, 5); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = train.color;
-      ctx.fillRect(-6, -6, 12, 12);
-      ctx.fillStyle = "#16262b";
-      ctx.fillRect(8, -4, 3, 8);
+      ctx.beginPath(); ctx.roundRect(-18, -8, 36, 16, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#17282b";
+      ctx.beginPath(); ctx.roundRect(-13, -7, 10, 14, 2); ctx.fill();
+      ctx.fillStyle = "#a9d8d0";
+      ctx.beginPath(); ctx.roundRect(-11, -5, 6, 5, 1); ctx.fill();
+      ctx.fillStyle = "rgba(29, 47, 47, .75)";
+      ctx.fillRect(-2, -6, 2, 12);
+      ctx.fillRect(3, -5, 1, 10);
+      ctx.fillStyle = "#263739";
+      ctx.fillRect(12, -5, 3, 10);
+      ctx.fillStyle = "#fff1bd";
+      ctx.shadowColor = "#fff1bd";
+      ctx.shadowBlur = 7;
+      ctx.beginPath(); ctx.arc(17, 0, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
       ctx.restore();
-      drawText(train.label, p.x, p.y + 27, 8, train.color, "center", "500");
-      if (train.waiting) drawText("HOLD", p.x, p.y - 22, 8, COLORS.red, "center", "500");
+      drawPillLabel(train.label, p.x, p.y + 29, 9, train.color);
+      if (train.waiting) drawPillLabel("HOLD", p.x, p.y - 25, 9, COLORS.red);
       if (train.arrived) {
         ctx.strokeStyle = COLORS.green;
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 24, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 28, 0, Math.PI * 2); ctx.stroke();
       }
     }
   }
 
   function drawStatus() {
     if (state.status === "won" || state.status === "lost") {
-      ctx.fillStyle = "rgba(10, 18, 20, .84)";
-      ctx.fillRect(270, 216, 420, 108);
-      ctx.strokeStyle = state.status === "won" ? COLORS.green : COLORS.red;
+      const resultColor = state.status === "won" ? COLORS.green : COLORS.red;
+      const panel = ctx.createLinearGradient(230, 210, 730, 330);
+      panel.addColorStop(0, "rgba(25, 41, 43, .97)");
+      panel.addColorStop(1, "rgba(12, 23, 26, .97)");
+      ctx.fillStyle = panel;
+      ctx.strokeStyle = resultColor;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(270.5, 216.5, 419, 107);
-      drawText(state.status === "won" ? "NETWORK CLEAR" : "DISPATCH FAILED", WIDTH / 2, 246, 19, state.status === "won" ? COLORS.green : COLORS.red, "center", "700");
-      for (const [index, line] of wrapText(state.result.reason, 64).entries()) {
-        drawText(line, WIDTH / 2, 278 + index * 14, 9, COLORS.text, "center", "400");
+      ctx.beginPath(); ctx.roundRect(230, 204, 500, 132, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.025)";
+      ctx.fillRect(244, 216, 472, 1);
+      ctx.strokeStyle = resultColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(273, 247, 13, 0, Math.PI * 2); ctx.stroke();
+      if (state.status === "won") {
+        ctx.beginPath(); ctx.moveTo(266, 247); ctx.lineTo(271, 252); ctx.lineTo(280, 241); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.moveTo(267, 241); ctx.lineTo(279, 253); ctx.moveTo(279, 241); ctx.lineTo(267, 253); ctx.stroke();
+      }
+      drawText(state.status === "won" ? "NETWORK CLEAR" : "DISPATCH FAILED", 495, 247, 21, resultColor, "center", "700");
+      for (const [index, line] of wrapText(state.result.reason, 68).entries()) {
+        drawText(line, WIDTH / 2, 284 + index * 16, 11, COLORS.text, "center", "500");
       }
     } else if (state.status === "ready") {
-      drawText("PLAN ROUTES  /  PREVENT COLLISIONS  /  KEEP ON TIME", WIDTH / 2, 480, 10, "#9cb0a6", "center", "500");
+      drawText("ROUTE SMART  ·  WATCH THE SIGNALS  ·  BRING EVERY TRAIN HOME", WIDTH / 2, 486, 11, "#b2c2b5", "center", "600");
     } else if (state.status === "running" && state.messageTimer > 0) {
-      drawText(state.message, WIDTH / 2, 477, 10, COLORS.amber, "center", "500");
+      drawPillLabel(state.message, WIDTH / 2, 486, 10, COLORS.amber);
+    } else if (state.status === "paused") {
+      drawPillLabel("DISPATCH PAUSED", WIDTH / 2, 486, 11, COLORS.amber);
     }
   }
 
@@ -666,10 +835,12 @@
 
   function handleKeyDown(event) {
     const key = event.key.toLowerCase();
-    if (["arrowleft", "arrowright", " ", "r"].includes(key)) event.preventDefault();
-    if (state.heldKeys.has(key) && key !== "r") return;
+    if (["arrowleft", "arrowright", " ", "r", "p"].includes(key)) event.preventDefault();
+    if (state.heldKeys.has(key)) return;
     state.heldKeys.add(key);
     if (key === "r") retry();
+    else if (key === "p" && state.status === "running") pause();
+    else if (key === "p" && state.status === "paused") start();
     else if (key === "arrowleft") selectNextSwitch(-1);
     else if (key === "arrowright") selectNextSwitch(1);
     else if (key === " " && state.status !== "won" && state.status !== "lost") cycleSwitch();
@@ -705,6 +876,7 @@
   }
 
   startButton.addEventListener("click", start);
+  pauseButton.addEventListener("click", pause);
   nextButton.addEventListener("click", () => reset(2));
   playAgainButton.addEventListener("click", () => reset(1));
   retryButton.addEventListener("click", retry);
