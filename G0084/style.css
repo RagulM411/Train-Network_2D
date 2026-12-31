@@ -220,15 +220,6 @@ kbd { color: #96aaa3; font: 10px Consolas, monospace; }
     #17272b;
   box-shadow: 0 32px 100px rgba(0,0,0,.54), inset 0 1px rgba(255,255,255,.07);
 }
-.menu-card::after {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #eac16e 35%, #81b9a1 70%, transparent);
-  content: "";
-}
 .menu-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .menu-option { min-width: 0; min-height: 42px; padding: 5px 4px; border: 1px solid rgba(143, 177, 154, .28); border-radius: 7px; background: rgba(8, 18, 21, .62); color: #c2d0c6; cursor: pointer; font-size: 11px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; transition: background .15s, border-color .15s, transform .15s; }
 .menu-option:hover { transform: translateY(-1px); border-color: rgba(184, 203, 174, .48); background: rgba(255,255,255,.06); color: #f0f3e8; }
